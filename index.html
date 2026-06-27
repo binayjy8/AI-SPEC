@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My photo gallery</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f7f8f5;
+        color: #18201b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f7f8f5;
+      }
+
+      header {
+        padding: 2.5rem clamp(1rem, 3vw, 2rem) 1.75rem;
+        text-align: center;
+      }
+
+      h1 {
+        display: inline-block;
+        margin: 0;
+        padding-bottom: 0.65rem;
+        border-bottom: 3px solid #2f7d59;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.25rem, 5vw, 4.5rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0;
+        text-transform: capitalize;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: clamp(0.75rem, 1.5vw, 1rem);
+        width: 100%;
+        padding: 0 clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
+      }
+
+      .photo-button {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: #dfe5dc;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .photo-button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 200ms ease, filter 200ms ease;
+      }
+
+      .photo-button:hover img,
+      .photo-button:focus-visible img {
+        filter: saturate(1.08);
+        transform: scale(1.035);
+      }
+
+      .photo-button:focus-visible {
+        outline: 3px solid #2f7d59;
+        outline-offset: 4px;
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: none;
+        place-items: center;
+        padding: clamp(1rem, 3vw, 2rem);
+        background: rgba(5, 8, 6, 0.86);
+      }
+
+      .lightbox.open {
+        display: grid;
+      }
+
+      .lightbox img {
+        max-width: min(92vw, 1200px);
+        max-height: 84vh;
+        object-fit: contain;
+        border-radius: 6px;
+      }
+
+      .lightbox button {
+        position: fixed;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #111812;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      .lightbox button:hover {
+        background: #ffffff;
+        transform: scale(1.04);
+      }
+
+      .lightbox button:focus-visible {
+        outline: 3px solid #8ddcb8;
+        outline-offset: 4px;
+      }
+
+      .close {
+        top: 1rem;
+        right: 1rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.4rem;
+      }
+
+      .nav {
+        top: 50%;
+        width: 3rem;
+        height: 3rem;
+        font-size: 2rem;
+        transform: translateY(-50%);
+      }
+
+      .nav:hover {
+        transform: translateY(-50%) scale(1.04);
+      }
+
+      .previous {
+        left: 1rem;
+      }
+
+      .next {
+        right: 1rem;
+      }
+
+      @media (max-width: 640px) {
+        header {
+          padding-top: 1.75rem;
+        }
+
+        .gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lightbox {
+          padding: 4.5rem 0.75rem;
+        }
+
+        .lightbox img {
+          max-width: 94vw;
+          max-height: 76vh;
+        }
+
+        .nav {
+          top: auto;
+          bottom: 1rem;
+          transform: none;
+        }
+
+        .nav:hover {
+          transform: scale(1.04);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>My photo gallery</h1>
+    </header>
+
+    <main class="gallery" aria-label="Nature photo gallery"></main>
+
+    <div class="lightbox" id="lightbox" aria-modal="true" role="dialog" aria-label="Full screen photo viewer">
+      <button class="close" type="button" aria-label="Close full screen photo">×</button>
+      <button class="nav previous" type="button" aria-label="Previous photo">‹</button>
+      <img id="lightboxImage" src="" alt="">
+      <button class="nav next" type="button" aria-label="Next photo">›</button>
+    </div>
+
+    <script>
+      const photos = [
+        { src: "assets/gallery/photo-01.png", alt: "Snow-capped mountain peaks above a pine valley" },
+        { src: "assets/gallery/photo-02.png", alt: "Rolling desert dunes with distant red rock cliffs" },
+        { src: "assets/gallery/photo-03.png", alt: "Dense misty evergreen forest" },
+        { src: "assets/gallery/photo-04.png", alt: "Tall waterfall plunging into a rocky pool" },
+        { src: "assets/gallery/photo-05.png", alt: "Turquoise ocean waves breaking near a rugged coastline" },
+        { src: "assets/gallery/photo-06.png", alt: "Glassy alpine lake reflecting mountains and clouds" },
+        { src: "assets/gallery/photo-07.png", alt: "Northern lights over a snowy wilderness" },
+        { src: "assets/gallery/photo-08.png", alt: "Orange sunset over layered hills" },
+        { src: "assets/gallery/photo-09.png", alt: "Milky Way sky above a quiet desert landscape" },
+        { src: "assets/gallery/photo-10.png", alt: "Dew-covered wildflower petal close up" },
+        { src: "assets/gallery/photo-11.png", alt: "Green leaf with visible veins and raindrops" },
+        { src: "assets/gallery/photo-12.png", alt: "Lush green moss on old stones" },
+        { src: "assets/gallery/photo-13.png", alt: "Wide canyon landscape with layered rock walls" },
+        { src: "assets/gallery/photo-14.png", alt: "Quiet river winding through autumn forest" },
+        { src: "assets/gallery/photo-15.png", alt: "Tropical rainforest canopy after rain" },
+        { src: "assets/gallery/photo-16.png", alt: "Icebergs floating in a cold blue sea" },
+        { src: "assets/gallery/photo-17.png", alt: "Lavender field beneath a clear sky" },
+        { src: "assets/gallery/photo-18.png", alt: "Orange autumn maple leaves with dew" },
+        { src: "assets/gallery/photo-19.png", alt: "Secluded blue mountain lagoon surrounded by cliffs" },
+        { src: "assets/gallery/photo-20.png", alt: "Tiny mushrooms growing from damp forest moss" }
+      ];
+
+      const gallery = document.querySelector(".gallery");
+      const lightbox = document.querySelector("#lightbox");
+      const lightboxImage = document.querySelector("#lightboxImage");
+      const closeButton = document.querySelector(".close");
+      const previousButton = document.querySelector(".previous");
+      const nextButton = document.querySelector(".next");
+      let currentIndex = 0;
+
+      photos.forEach((photo, index) => {
+        const button = document.createElement("button");
+        const image = document.createElement("img");
+
+        button.className = "photo-button";
+        button.type = "button";
+        button.setAttribute("aria-label", `Open photo ${index + 1}`);
+        image.src = photo.src;
+        image.alt = photo.alt;
+        image.loading = "lazy";
+
+        button.append(image);
+        button.addEventListener("click", () => openLightbox(index));
+        gallery.append(button);
+      });
+
+      function openLightbox(index) {
+        currentIndex = index;
+        updateLightboxImage();
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+        closeButton.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function updateLightboxImage() {
+        const photo = photos[currentIndex];
+        lightboxImage.src = photo.src;
+        lightboxImage.alt = photo.alt;
+      }
+
+      function showPreviousPhoto() {
+        currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+        updateLightboxImage();
+      }
+
+      function showNextPhoto() {
+        currentIndex = (currentIndex + 1) % photos.length;
+        updateLightboxImage();
+      }
+
+      closeButton.addEventListener("click", closeLightbox);
+      previousButton.addEventListener("click", showPreviousPhoto);
+      nextButton.addEventListener("click", showNextPhoto);
+
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (!lightbox.classList.contains("open")) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          closeLightbox();
+        }
+
+        if (event.key === "ArrowLeft") {
+          showPreviousPhoto();
+        }
+
+        if (event.key === "ArrowRight") {
+          showNextPhoto();
+        }
+      });
+    </script>
+  </body>
+</html>
